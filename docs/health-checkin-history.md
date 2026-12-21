@@ -5,11 +5,13 @@ owner's saved Evening Health & Wellbeing check-ins. It loads only when opened.
 Use optional inclusive **From** and **Through** dates, **All dates**, or
 **Load older check-ins**. Refresh reloads the currently applied date range.
 
-Each dated check-in opens a read-only view of all eleven questions: planned
+Legacy check-ins open a read-only view of all eleven questions: planned
 meals, vegetables/fiber, protein, water, activity and its notes, hunger, energy,
 mood, sleep, biggest win, and obstacle. Missing answers say **Not recorded**;
 zero is a recorded value. The list shows how many of the eleven answers were
-saved. Multiple saved values for one question remain visible, as do additional
+saved. New customizable check-ins show the questions saved with that record,
+including custom answers and notes; later form edits do not rename older
+questions. Multiple legacy values for one question remain visible, as do additional
 linked metrics. Historical dates use the saved `checkin_date`, not the UTC
 date of `logged_at`. Standalone tracker logs remain in Recent entries.
 
@@ -40,9 +42,11 @@ ignored. Load failures remain visible with a retry; a failed older-page request
 retains already loaded rows and its cursor. A successful Health edit invalidates
 history so the next open/refresh reflects the edit.
 
-No new sharing, browser storage, AI input, database migration, or write endpoint
-is added. General AI context and briefs continue to exclude Health. Historical
-check-in editing and descriptive trends are separate follow-ups.
+General AI context and briefs continue to exclude Health. History adds no sharing
+or browser storage. Question editing and the versioned save path are described in
+[Customize your private daily check-in](custom-private-checkins.md). Historical
+check-in editing remains a separate follow-up; descriptive trends are available
+under Health trends.
 
 ## Verification
 

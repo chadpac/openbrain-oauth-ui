@@ -14,6 +14,9 @@ publication.
 - Personal quiet hours for scheduled push/Telegram across devices.
 - Toast placement, dashboard count drilldowns, and dated weekly-plan display/reuse.
 - Private complete Evening Health check-in history with filters and older pages.
+- Private customizable daily check-ins: question wording, ordering, visibility,
+  optional/required answers, notes, six answer types, preview and reminder controls.
+  Saved question snapshots preserve history. [Behavior](custom-private-checkins.md).
 - Private descriptive Health trends, optional task duration estimates and reviewed
   calendar-gap suggestions; simplified Health cards and collapsible recent entries.
 - Private assistant preferences and saved-memory controls, with context-aware
@@ -48,12 +51,11 @@ sources and generated layouts after the current collection workflows prove usefu
 Existing Google event editing/deletion, guests, recurrence and all-day creation
 remain later additions.
 
-## Current work: Betty reminders; next, Photo/PDF capture
+## Completed: Betty reminders; next, Photo/PDF capture
 
 Personal chat reminder tools check the caller's notification settings, save a
 private one-time reminder with retry protection, and read its saved/delivery
-status. The existing notification path has been checked without sending a test
-alert; device display still needs the user's participation.
+status. The owner confirmed that the scheduled phone notification arrived.
 [Behavior, saved instructions and verification](betty-reminders.md).
 
 Photo/PDF capture is the next new feature after the shipped Spaces and background

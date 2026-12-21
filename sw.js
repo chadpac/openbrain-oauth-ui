@@ -1,5 +1,5 @@
-const CACHE_NAME = "open-brain-pwa-v36";
-const SW_VERSION = "v36-custom-private-checkins";
+const CACHE_NAME = "open-brain-pwa-v37";
+const SW_VERSION = "v37-private-checkin-photos";
 const APP_SHELL = [
   "/openbrain-oauth-ui/dashboard/",
   "/openbrain-oauth-ui/manifest.webmanifest",
@@ -28,6 +28,7 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
+  if (url.protocol !== "https:" && url.protocol !== "http:") return;
 
   if (url.origin === self.location.origin && request.mode === "navigate") {
     event.respondWith(

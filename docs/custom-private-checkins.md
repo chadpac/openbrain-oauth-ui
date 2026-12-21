@@ -32,6 +32,10 @@ of this version. Blank is different from zero or No. Optional radio answers have
 a **Clear answer** button. Duration answers retain the existing hours/minutes
 behavior and unchanged legacy decimal precision.
 
+Each answer can also have [multiple private photo attachments](checkin-photos.md):
+up to five per question and twenty per check-in, with previews and removal before
+saving. Photos stay with the saved question and remain outside general AI context.
+
 ## Storage and saving
 
 `20261221040043_customizable_private_checkins.sql` adds owner-only

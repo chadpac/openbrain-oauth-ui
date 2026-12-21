@@ -5,6 +5,9 @@ feature is deployed by this brief. Spaces from chat has been verified by the use
 for reading Home and saving a note; personal reminder verification and tool work
 are documented in [Betty reminders](betty-reminders.md).
 
+[Private Health check-in photo attachments](checkin-photos.md) are a separate,
+scoped feature. They do not enable Inbox/Space capture, PDF uploads or extraction.
+
 ## First useful workflow
 
 From Inbox or a Space, choose a flyer/photo or PDF. Preview the source, choose

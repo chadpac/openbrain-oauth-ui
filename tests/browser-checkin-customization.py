@@ -65,7 +65,7 @@ with sync_playwright() as p:
  for kind,id in ids.items():
   row=page.locator(f'#checkinQuestions [data-checkin-answer="{id}"]')
   if kind=='text':row.locator('textarea').fill('My private answer <img src=x onerror="window.leaked=true">')
-  elif kind=='number':row.locator('input').fill('2.5')
+  elif kind=='number':row.locator('input[data-answer="value"]').fill('2.5')
   elif kind=='yesno':row.locator('input[value="false"]').check()
   elif kind=='choice':row.locator('input[value="Mixed day"]').check()
   elif kind=='rating':row.locator('input[value="5"]').check()
@@ -105,7 +105,7 @@ with sync_playwright() as p:
  assert page.evaluate('writes.length')==after and 'same answers' in page.locator('#checkinAnswerMessage').inner_text()
  page.locator('#checkinWin').fill('');save_answers(page)
  assert not page.locator('#healthCheckinDialog').is_visible() and page.evaluate('writes.length')==after
- saves=page.evaluate('requests.filter(r=>r.name==="save_private_checkin")')
+ saves=page.evaluate('requests.filter(r=>r.name==="save_private_checkin_with_photos")')
  assert saves[-1]['args']['p_request_id']==saves[-2]['args']['p_request_id']
  assert all(r['cache']=='no-store' and r['credentials']=='omit' and r['redirect']=='error' for r in page.evaluate('requests'))
  # A changed/unverifiable login cannot send a write with a new caller's token.

@@ -275,6 +275,7 @@
     .account-settings .setting-value,#passwordChangeEmail{overflow-wrap:anywhere}
     @media(max-width:650px){.space-detail>.overview-head>div:first-child{flex-basis:100%}.spaces-grid{grid-template-columns:1fr}.space-section{padding:14px}.space-section-head{align-items:flex-start;flex-wrap:wrap}.space-card h4{font-size:18px}}
     .checkin-editor-question{padding:16px;border:1px solid var(--line);border-radius:14px;display:grid;gap:8px;min-width:0;background:#fafcfc}.checkin-editor-question label,.checkin-editor-question strong{overflow-wrap:anywhere}.checkin-editor-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.checkin-editor-flags{display:flex;flex-wrap:wrap;gap:12px;margin:7px 0}.checkin-editor-range{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px}.checkin-editor-range>div{min-width:0}.checkin-editor-settings{border:1px solid var(--line);border-radius:12px;padding:12px}.checkin-editor-settings[open]{display:grid;gap:12px}.checkin-editor-settings summary{cursor:pointer;font-weight:750}.checkin-required{font-size:11px;color:var(--muted);font-weight:500}.checkin-clear-answer{font-size:12px;padding:5px 8px;justify-self:start}.checkin-notes-label{display:grid;gap:5px;font-size:12px;margin-top:8px}#checkinQuestions,#checkinQuestionEditor,#checkinQuestionPreview{min-width:0}#checkinQuestionPreview{margin-top:10px}#checkinCustomizeDialog .controls{flex-wrap:wrap}#checkinCustomizeDialog select{min-width:0;max-width:100%}#checkinCustomizeDialog .modalfoot{flex-wrap:wrap}#checkinCustomizeDialog .modalfoot button{white-space:normal}#checkinQuestionPreview input,#checkinQuestionPreview textarea{opacity:.85}.checkin-question{min-width:0}.checkin-question legend{max-width:100%;overflow-wrap:anywhere}
+    .checkin-photo-controls{border-top:1px solid var(--line);padding-top:12px;margin-top:12px;min-width:0}.checkin-photo-controls[open]{display:grid;gap:8px}.checkin-photo-controls summary{cursor:pointer;font-size:12px;font-weight:700}.checkin-photo-controls input[type=file]{max-width:100%;min-width:0;font-size:12px}.checkin-photo-camera{font-size:12px}.checkin-photo-camera input{display:block}.checkin-photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:9px;min-width:0}.checkin-photo-tile{border:1px solid var(--line);padding:8px;border-radius:10px;display:grid;align-content:start;gap:6px;min-width:0}.checkin-photo-tile img{width:100%;max-height:300px;object-fit:contain;border-radius:6px}.checkin-photo-tile button{white-space:normal;font-size:12px;padding:6px;overflow-wrap:anywhere}.checkin-photo-controls small{font-size:11px;color:var(--muted)}
   </style>
 </head>
 <body>
@@ -3993,7 +3994,7 @@
       $("healthHistoryStatus").textContent=loading?"Loading saved check-ins…":!h?.loaded?(h?.error?"History could not be loaded.":"Open history to load your saved check-ins."):!h.rows.length?"No saved check-ins in these dates.":"Showing "+h.rows.length+" saved check-in"+(h.rows.length===1?"":"s")+(h.hasMore?". Older check-ins are available.":". You’ve reached the end of these dates.");
       $("healthHistoryList").innerHTML=(h?.rows||[]).map(row=>{
         const questions=row.form_snapshot?.form?.questions?.filter(q=>q.enabled);
-        const count=questions?questions.filter(q=>row.answers?.[q.id]?.value!=null&&row.answers[q.id].value!=="").length:CHECKIN_HISTORY_FIELDS.filter(([key])=>historyFieldEntries(row,key).some(historyHasValue)).length;
+        const count=questions?questions.filter(q=>(row.answers?.[q.id]?.value!=null&&row.answers[q.id].value!=="")||(row.photos||[]).some(p=>p.question_id===q.id&&p.status==="attached")).length:CHECKIN_HISTORY_FIELDS.filter(([key])=>historyFieldEntries(row,key).some(historyHasValue)).length;
         const total=questions?questions.length:11;
         return '<button class="history-row" type="button" data-health-checkin-view="'+esc(row.id)+'"><div><strong>'+esc(healthHistoryDate(row.checkin_date))+'</strong><div class="health-sub">'+count+' of '+total+' answers recorded</div></div><span>View check-in</span></button>';
       }).join("");
@@ -4014,8 +4015,8 @@
       renderHealthHistory();
       try{
         let query=sb.from("health_checkins")
-          .select("id,owner_user_id,checkin_date,logged_at,updated_at,form_snapshot,answers,entries:health_entries(id,owner_user_id,value_number,value_text,rating,notes,tracker:health_trackers(checkin_key,name,unit,value_kind))")
-          .eq("owner_user_id",owner).eq("entries.owner_user_id",owner)
+          .select("id,owner_user_id,checkin_date,logged_at,updated_at,form_snapshot,answers,entries:health_entries(id,owner_user_id,value_number,value_text,rating,notes,tracker:health_trackers(checkin_key,name,unit,value_kind)),photos:health_checkin_photos(id,owner_user_id,question_id,sort_order,status)")
+          .eq("owner_user_id",owner).eq("entries.owner_user_id",owner).eq("photos.owner_user_id",owner).eq("photos.status","attached")
           .order("checkin_date",{ascending:false}).limit(21);
         if(h.from)query=query.gte("checkin_date",h.from);
         if(h.to)query=query.lte("checkin_date",h.to);
@@ -4023,7 +4024,7 @@
         const {data,error}=await query;
         if(request!==healthHistoryRequest || state.user?.id!==owner || state.healthHistory!==h)return;
         if(error)throw error;
-        if(!Array.isArray(data) || data.some(row=>row.owner_user_id!==owner || !/^\d{4}-\d{2}-\d{2}$/.test(row.checkin_date) || !Array.isArray(row.entries) || row.entries.some(entry=>entry.owner_user_id!==owner)))throw new Error("Invalid history response");
+        if(!Array.isArray(data) || data.some(row=>row.owner_user_id!==owner || !/^\d{4}-\d{2}-\d{2}$/.test(row.checkin_date) || !Array.isArray(row.entries) || row.entries.some(entry=>entry.owner_user_id!==owner) || (row.photos!==undefined&&(!Array.isArray(row.photos)||row.photos.some(photo=>photo.owner_user_id!==owner||photo.status!=="attached")))))throw new Error("Invalid history response");
         const page=data.slice(0,20);
         h.hasMore=data.length>20;
         h.rows=[...h.rows,...page.filter(row=>!h.rows.some(existing=>existing.id===row.id))];
@@ -4062,9 +4063,10 @@
       $("healthHistoryDetailTitle").textContent=healthHistoryDate(row.checkin_date);
       $("healthHistoryDetailMeta").textContent="Saved Evening Health & Wellbeing check-in · Private to you";
       const answerHtml=(entries)=>entries.length?entries.map(entry=>esc(historyAnswerValue(entry))+(entry.notes?'<div class="history-notes">Notes: '+esc(entry.notes)+'</div>':"")).join('<hr>'):"Not recorded";
+      clearCheckinPhotoViews($("healthHistoryAnswers"));
       const savedForm=row.form_snapshot?.form;
       if(savedForm)$("healthHistoryDetailMeta").textContent=savedForm.title+" · Private to you";
-      const fields=savedForm?savedForm.questions.filter(q=>q.enabled).map(q=>'<div class="history-answer"><dt>'+esc(q.label)+'</dt><dd>'+esc(customCheckinValue(q,row.answers?.[q.id]))+(row.answers?.[q.id]?.notes?'<div class="history-notes">Notes: '+esc(row.answers[q.id].notes)+'</div>':"")+'</dd></div>'):CHECKIN_HISTORY_FIELDS.map(([key,label])=>'<div class="history-answer"><dt>'+esc(label)+'</dt><dd>'+answerHtml(historyFieldEntries(row,key))+'</dd></div>');
+      const fields=savedForm?savedForm.questions.filter(q=>q.enabled).map(q=>'<div class="history-answer"><dt>'+esc(q.label)+'</dt><dd>'+esc(row.answers?.[q.id]?.value==null&&(row.photos||[]).some(p=>p.question_id===q.id&&p.status==="attached")?"Photos attached":customCheckinValue(q,row.answers?.[q.id]))+(row.answers?.[q.id]?.notes?'<div class="history-notes">Notes: '+esc(row.answers[q.id].notes)+'</div>':"")+historyCheckinPhotos(row,q.id)+'</dd></div>'):CHECKIN_HISTORY_FIELDS.map(([key,label])=>'<div class="history-answer"><dt>'+esc(label)+'</dt><dd>'+answerHtml(historyFieldEntries(row,key))+historyCheckinPhotos(row,key)+'</dd></div>');
       const known=new Set(CHECKIN_HISTORY_FIELDS.map(([key])=>key));
       for(const entry of row.entries.filter(entry=>!known.has(entry.tracker?.checkin_key))){
         fields.push('<div class="history-answer"><dt>'+esc(entry.tracker?.name||"Additional recorded answer")+'</dt><dd>'+answerHtml([entry])+'</dd></div>');
@@ -4128,7 +4130,7 @@
       try{
         const {data,error}=await sb.from("health_checkins")
           .select("id,owner_user_id,checkin_date,entries:health_entries(owner_user_id,value_number,value_text,rating,tracker:health_trackers(checkin_key))")
-          .eq("owner_user_id",owner).eq("entries.owner_user_id",owner)
+          .eq("owner_user_id",owner).eq("entries.owner_user_id",owner).eq("photos.owner_user_id",owner).eq("photos.status","attached")
           .gte("checkin_date",shiftPlanningDate(today,1-days*2)).lte("checkin_date",today)
           .order("checkin_date",{ascending:false}).limit(days*2+1);
         if(request!==healthTrendsRequest || state.user?.id!==owner || state.healthTrends!==h)return;
@@ -4270,6 +4272,108 @@
     }
     // END CHECKIN SLEEP DURATION
 
+    // BEGIN CHECKIN PHOTOS
+    let checkinPhotoDraft=new Map(),checkinPhotoDraftId=null,checkinPhotoReadEpoch=0;
+    const checkinPhotoUrls=new Map(),checkinPhotoControllers=new Set();
+    function revokeCheckinPhotoUrl(url){if(url){URL.revokeObjectURL(url);checkinPhotoUrls.delete(url);}}
+    function checkinPhotoUrl(blob,root){const url=URL.createObjectURL(blob);checkinPhotoUrls.set(url,root);return url;}
+    function clearCheckinPhotoViews(root=null){
+      if(!root){checkinPhotoReadEpoch++;for(const controller of checkinPhotoControllers)controller.abort();checkinPhotoControllers.clear();}
+      for(const [url,scope] of checkinPhotoUrls)if(!root||scope===root)revokeCheckinPhotoUrl(url);
+      (root||document).querySelectorAll('[data-checkin-photo-image]').forEach(img=>{img.removeAttribute("src");img.remove();});
+    }
+    function resetCheckinPhotoDraft(){clearCheckinPhotoViews($("checkinQuestions"));for(const photos of checkinPhotoDraft.values())for(const p of photos)revokeCheckinPhotoUrl(p.url);checkinPhotoDraft=new Map();checkinPhotoDraftId=null;}
+    function checkinPhotoControls(q){
+      const id="photos_"+q.id;
+      return '<details class="checkin-photo-controls"><summary>Photos (optional, up to 5)</summary><label for="'+esc(id)+'">Choose one or more photos</label><input id="'+esc(id)+'" data-photo-input="'+esc(q.id)+'" type="file" accept="image/jpeg,image/png" multiple><label class="checkin-photo-camera">Take a photo<input data-photo-input="'+esc(q.id)+'" type="file" accept="image/jpeg" capture="environment"></label><small>JPEG or PNG, up to 12 MB each. Up to 20 photos in this check-in. Photos upload when you save.</small><div data-photo-list="'+esc(q.id)+'" class="checkin-photo-grid"></div></details>';
+    }
+    function checkinPhotoTile(p,index,editable){
+      return '<div class="checkin-photo-tile" data-photo-tile="'+esc(p.id)+'">'+(p.url?'<img data-checkin-photo-image src="'+esc(p.url)+'" alt="Selected photo '+(index+1)+'">':'<button type="button" class="ghost" data-photo-view="'+esc(p.id)+'">View saved photo '+(index+1)+'</button>')+(editable?'<button type="button" class="ghost" data-photo-remove="'+esc(p.id)+'">Remove photo '+(index+1)+'</button>':"")+'</div>';
+    }
+    function renderCheckinPhotoLists(){
+      for(const row of $("checkinQuestions").querySelectorAll('[data-photo-list]')){const photos=checkinPhotoDraft.get(row.dataset.photoList)||[];row.innerHTML=photos.map((p,i)=>checkinPhotoTile(p,i,true)).join("");const details=row.closest("details");details.querySelector("summary").textContent=photos.length?"Photos ("+photos.length+" of 5)":"Photos (optional, up to 5)";if(photos.length)details.open=true;}
+    }
+    function historyCheckinPhotos(row,question){
+      const photos=(row.photos||[]).filter(p=>p.question_id===question&&p.status==="attached").sort((a,b)=>a.sort_order-b.sort_order);
+      return photos.length?'<div class="checkin-photo-grid">'+photos.map((p,i)=>checkinPhotoTile(p,i,false)).join("")+'</div>':"";
+    }
+    async function verifiedCheckinPhotoToken(owner,current){
+      const {data,error}=await sb.auth.getSession();
+      if(error||!current()||data?.session?.user?.id!==owner||!data.session.access_token)throw new Error("Sign in again before using private photos.");
+      const token=data.session.access_token,verified=await sb.auth.getUser(token);
+      if(verified.error||verified.data?.user?.id!==owner||!current())throw new Error("Your signed-in account changed. Reopen the check-in.");
+      return token;
+    }
+    async function checkinPhotoRequest(body,owner,current,signal,binary=false){
+      const token=await verifiedCheckinPhotoToken(owner,current);
+      const headers={apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+token};if(!(body instanceof FormData))headers["Content-Type"]="application/json";
+      const response=await fetch(SUPABASE_URL+"/functions/v1/private-checkin-photos",{method:"POST",headers,body:body instanceof FormData?body:JSON.stringify(body),cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.any([signal,AbortSignal.timeout(30000)])});
+      if(!current())throw new Error("Your account changed. Reopen the check-in.");
+      if(!response.ok){const result=await response.json().catch(()=>({}));throw new Error(result.error||"The photo is unavailable. Try again.");}
+      if(binary){const blob=await response.blob();if(blob.type!=="image/jpeg"||blob.size>1048576)throw new Error("The photo response could not be verified.");return blob;}
+      const result=await response.json();if(!current()||result.owner_user_id!==owner||result.ready!==true)throw new Error("The uploaded photo could not be verified.");return result;
+    }
+    async function prepareCheckinPhoto(file){
+      if(!["image/jpeg","image/png"].includes(file.type)||file.size>12*1024*1024||file.size===0)throw new Error("Choose a JPEG or PNG photo no larger than 12 MB.");
+      const bytes=new Uint8Array(await file.arrayBuffer());let width=0,height=0;
+      if(file.type==="image/png"){
+        if(bytes.length<24||[137,80,78,71,13,10,26,10].some((n,i)=>bytes[i]!==n))throw new Error("Choose a valid JPEG or PNG photo.");
+        const view=new DataView(bytes.buffer);width=view.getUint32(16);height=view.getUint32(20);
+      }else{
+        if(bytes[0]!==255||bytes[1]!==216)throw new Error("Choose a valid JPEG or PNG photo.");let pos=2;
+        while(pos<bytes.length-2){if(bytes[pos++]!==255)break;while(bytes[pos]===255)pos++;const marker=bytes[pos++];if(marker===218||marker===217)break;if(marker===1||marker>=208&&marker<=215)continue;const length=(bytes[pos]<<8)|bytes[pos+1];if(length<2||pos+length>bytes.length)break;if([192,193,194].includes(marker)){height=(bytes[pos+3]<<8)|bytes[pos+4];width=(bytes[pos+5]<<8)|bytes[pos+6];break;}pos+=length;}
+      }
+      if(width<1||height<1||width*height>40000000||width>16000||height>16000)throw new Error("The photo is damaged or too large. Choose a smaller JPEG or PNG.");
+      const bitmap=await createImageBitmap(file);
+      try{
+        if(bitmap.width*bitmap.height>40000000||bitmap.width>16000||bitmap.height>16000)throw new Error("This photo is too large. Choose a smaller image.");
+        const scale=Math.min(1,1200/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement("canvas");
+        canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+        const context=canvas.getContext("2d");context.fillStyle="#fff";context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+        const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.8));
+        if(!blob||blob.size>1048576)throw new Error("The prepared photo is too large. Choose a smaller image.");
+        return blob;
+      }finally{bitmap.close();}
+    }
+    async function addCheckinPhotos(e){
+      const input=e.target;if(!input.matches('[data-photo-input]')||!checkinAnswerDraft||checkinBusy)return;
+      const files=[...input.files],question=input.dataset.photoInput,owner=checkinOwner,epoch=checkinEpoch;input.value="";if(!files.length)return;
+      try{
+        const photos=checkinPhotoDraft.get(question)||[],total=[...checkinPhotoDraft.values()].reduce((n,rows)=>n+rows.length,0);
+        if(photos.length+files.length>5||total+files.length>20)throw new Error("Choose at most 5 photos per question and 20 per check-in.");
+        checkinBusy=true;checkinControls();
+        for(const file of files){
+          const blob=await prepareCheckinPhoto(file);if(!checkinCurrent(owner,epoch))return;
+          const photo={id:crypto.randomUUID(),file:blob,url:checkinPhotoUrl(blob,$("checkinQuestions")),uploaded:false};
+          photos.push(photo);checkinPhotoDraft.set(question,photos);
+        }
+        renderCheckinPhotoLists();checkinMessage("checkinAnswerMessage","Photos ready to preview. Choose Save check-in to upload and keep them with your answers.");
+      }catch(error){if(checkinCurrent(owner,epoch)){renderCheckinPhotoLists();checkinMessage("checkinAnswerMessage",error?.message||"The photo could not be opened. Choose a JPEG or PNG.",true);}}
+      finally{if(checkinCurrent(owner,epoch)){checkinBusy=false;checkinControls();}}
+    }
+    async function uploadCheckinPhotos(owner,epoch){
+      for(const [question,photos] of checkinPhotoDraft)for(const photo of photos){
+        if(photo.uploaded)continue;
+        const body=new FormData();body.set("metadata",JSON.stringify({id:photo.id,draft_id:checkinPhotoDraftId,household_id:checkinHousehold,date:checkinEditor.date,question_id:question,form_version:checkinAnswerDraft.version,updated_at:checkinAnswerDraft.updated}));body.set("photo",photo.file,"photo.jpg");
+        const result=await checkinPhotoRequest(body,owner,()=>checkinCurrent(owner,epoch),checkinController.signal);
+        if(result.id!==photo.id)throw new Error("The uploaded photo could not be verified.");photo.uploaded=true;
+      }
+    }
+    async function viewCheckinPhoto(button){
+      const owner=state.user?.id,household=state.member?.household_id,epoch=checkinPhotoReadEpoch,dialog=button.closest("dialog"),root=button.closest("#checkinQuestions,#healthHistoryAnswers");
+      if(!owner||!household||!dialog?.open||!root)return;
+      const current=()=>state.user?.id===owner&&state.member?.household_id===household&&checkinPhotoReadEpoch===epoch&&button.isConnected&&dialog.open;
+      const controller=new AbortController();checkinPhotoControllers.add(controller);button.disabled=true;button.textContent="Loading photo…";
+      try{
+        const blob=await checkinPhotoRequest({action:"view",id:button.dataset.photoView},owner,current,controller.signal,true);if(!current())return;
+        const url=checkinPhotoUrl(blob,root),img=document.createElement("img");
+        if(root===$("checkinQuestions"))for(const photos of checkinPhotoDraft.values()){const photo=photos.find(p=>p.id===button.dataset.photoView);if(photo)photo.url=url;}img.dataset.checkinPhotoImage="";img.alt="Private check-in photo";img.src=url;
+        button.before(img);button.remove();
+      }catch(_){if(current()){button.disabled=false;button.textContent="Photo unavailable — retry";}}
+      finally{checkinPhotoControllers.delete(controller);}
+    }
+    // END CHECKIN PHOTOS
+
     // BEGIN CHECKIN CUSTOMIZATION
     let checkinEpoch=0,checkinOwner=null,checkinHousehold=null,checkinController=null,checkinBusy=false,checkinEditor=null,checkinDraft=null,checkinAnswerDraft=null,checkinRetry=null;
     const CHECKIN_KINDS={text:"Short answer",number:"Number",yesno:"Yes / no",choice:"Multiple choice",rating:"Rating",duration:"Hours and minutes"};
@@ -4281,12 +4385,13 @@
       $("saveCheckinCustomization").disabled=checkinBusy||!checkinDraft;
       $("saveHealthCheckin").textContent=checkinBusy?"Please wait…":"Save check-in";
       $("saveCheckinCustomization").textContent=checkinBusy?"Please wait…":"Save customization";
-      for(const id of ["closeHealthCheckin","cancelHealthCheckin","closeCheckinCustomization","cancelCheckinCustomization"])$(id).disabled=checkinBusy&&!!(checkinDraft||checkinAnswerDraft);
+      for(const id of ["closeHealthCheckin","cancelHealthCheckin","closeCheckinCustomization","cancelCheckinCustomization"])$(id).disabled=checkinBusy&&!!(checkinDraft||(checkinAnswerDraft&&checkinRetry));
       $("addCheckinQuestion").disabled=checkinBusy||!checkinDraft||checkinDraft.questions.length>=40;
       if(!checkinBusy&&checkinDraft)$("checkinQuestionEditor").querySelectorAll("[data-edit-question]").forEach((row,i)=>{row.querySelector('[data-question-action="up"]').disabled=i===0;row.querySelector('[data-question-action="down"]').disabled=i===checkinDraft.questions.length-1;});
       if(!checkinBusy)$("checkinQuestionPreview").querySelectorAll("input,select,textarea").forEach(el=>el.disabled=true);
     }
     function resetCheckinCustomization(clearConfig=true){
+      resetCheckinPhotoDraft();if(clearConfig)clearCheckinPhotoViews();
       checkinEpoch++;checkinController?.abort();checkinController=null;checkinOwner=null;checkinHousehold=null;
       checkinEditor=null;checkinDraft=null;checkinAnswerDraft=null;checkinRetry=null;checkinBusy=false;if(clearConfig)state.healthCheckinConfig=null;
       for(const id of ["healthCheckinDialog","checkinCustomizeDialog"])if($(id).open)$(id).close();
@@ -4298,13 +4403,13 @@
       checkinControls();
     }
     async function checkinRpc(name,args,owner,epoch){
-      if(!["get_private_checkin_editor","save_private_checkin_form","save_private_checkin"].includes(name)||!checkinCurrent(owner,epoch))throw new Error("Your account changed. Reopen the check-in.");
+      if(!["get_private_checkin_editor_with_photos","save_private_checkin_form","save_private_checkin_with_photos"].includes(name)||!checkinCurrent(owner,epoch))throw new Error("Your account changed. Reopen the check-in.");
       const {data,error}=await sb.auth.getSession();
       if(error||!checkinCurrent(owner,epoch)||data?.session?.user?.id!==owner||!data.session.access_token)throw new Error("Please sign in again before saving this private check-in.");
       const token=data.session.access_token;
       const verified=await sb.auth.getUser(token);
       if(verified.error||verified.data?.user?.id!==owner||!checkinCurrent(owner,epoch))throw new Error("Your signed-in account could not be verified. Reopen the check-in.");
-      const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store",credentials:"omit",redirect:"error",signal:checkinController.signal});
+      const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.any([checkinController.signal,AbortSignal.timeout(30000)])});
       const result=await response.json();
       if(!checkinCurrent(owner,epoch))throw new Error("Your account changed. Reopen the check-in.");
       if(!response.ok){const error=new Error(response.status===401||response.status===403?"Please sign in again to use your private check-in.":result?.message||"Could not save your check-in. Please try again.");error.definite=true;throw error;}
@@ -4319,7 +4424,7 @@
       checkinMessage(message,"Loading your private check-in…");
       try{
         const date=localDayKey(new Date());
-        const result=await checkinRpc("get_private_checkin_editor",{p_household:household,p_date:date},owner,epoch);
+        const result=await checkinRpc("get_private_checkin_editor_with_photos",{p_household:household,p_date:date},owner,epoch);
         if(result.owner_user_id!==owner||result.household_id!==household||!Array.isArray(result.form?.questions)||!Array.isArray(result.defaults?.questions))throw new Error("Your private check-in could not be verified. Close and try again.");
         checkinEditor={...result,date};state.healthCheckinConfig={owner_user_id:owner,household_id:household,version:result.version,form:result.form};renderHealthCheckinCard();
         checkinMessage(message,"");return {owner,epoch,result};
@@ -4346,6 +4451,7 @@
           input='<div class="checkin-number-row"><input aria-label="'+esc(q.label)+'" data-answer="value" id="'+esc(id)+'" type="number" inputmode="decimal" min="'+esc(q.min)+'" max="'+esc(q.max)+'" step="'+esc(q.step)+'" value="'+esc(v??"")+'"'+req+disabled+'><span class="checkin-target">'+esc(q.unit)+(q.id==="water"?' · target '+esc(form.water_target_oz)+' oz':"")+'</span></div>';
         }else input='<textarea aria-label="'+esc(q.label)+'" data-answer="value" id="'+esc(id)+'" maxlength="2000"'+req+disabled+'>'+esc(v??"")+'</textarea>';
         if(q.notes)input+='<label class="checkin-notes-label">Optional notes<textarea data-answer="notes" maxlength="1000"'+disabled+'>'+esc(answers[q.id]?.notes||"")+'</textarea></label>';
+        if(!preview)input+=checkinPhotoControls(q);
         return '<fieldset class="checkin-question" data-checkin-answer="'+esc(q.id)+'"><legend>'+esc(String(i+1)+". "+q.label)+(q.required?' <span class="checkin-required">(required)</span>':"")+'</legend>'+(q.help?'<p class="setting-note">'+esc(q.help)+'</p>':"")+input+'</fieldset>';
       }).join("");
     }
@@ -4368,10 +4474,14 @@
     async function openHealthCheckin(){
       const loaded=await loadCheckinEditor("healthCheckinDialog");if(!loaded||!checkinCurrent(loaded.owner,loaded.epoch))return;
       const {result}=loaded,record=result.record;
+      if(!Array.isArray(result.photos)||result.photos.some(p=>p.owner_user_id!==loaded.owner)){checkinMessage("checkinAnswerMessage","The private photo list could not be verified. Close and reopen.",true);return;}
+      checkinPhotoDraftId=crypto.randomUUID();
+      for(const photo of result.photos){const list=checkinPhotoDraft.get(photo.question_id)||[];list.push({...photo,file:null,url:null,uploaded:true});checkinPhotoDraft.set(photo.question_id,list);}
       checkinAnswerDraft={form:record?.form||result.form,answers:record?.answers||{},version:record?.form_version??result.version,updated:record?.updated_at??null};
       $("healthCheckinDialogTitle").textContent=checkinAnswerDraft.form.title;
       $("checkinFormDescription").textContent=checkinAnswerDraft.form.description;
       $("checkinQuestions").innerHTML=checkinQuestionsHtml(checkinAnswerDraft.form,checkinAnswerDraft.answers);
+      renderCheckinPhotoLists();
       checkinMessage("checkinAnswerMessage",record?"Editing today’s saved check-in. It keeps the questions from when it was first saved. Customizations apply to new check-ins.":"Private to you. You can leave optional questions blank.");
       checkinControls();
     }
@@ -4379,13 +4489,15 @@
       e.preventDefault();if(checkinBusy||!checkinAnswerDraft)return;
       const owner=checkinOwner,epoch=checkinEpoch;let saved=false;
       try{
-        const answers=collectCheckinAnswers(),signature=JSON.stringify(answers);
+        const answers=collectCheckinAnswers(),photoIds=[...checkinPhotoDraft.values()].flat().map(p=>p.id),signature=JSON.stringify({answers,photos:photoIds});
         if(checkinRetry&&checkinRetry.signature!==signature)throw new Error("A previous save may have reached the server. Retry with the same answers, or close and reopen to verify what was saved before editing.");
-        if(!checkinRetry)checkinRetry={signature,id:crypto.randomUUID()};
         checkinBusy=true;checkinControls();
-        await checkinRpc("save_private_checkin",{p_household:checkinHousehold,p_date:checkinEditor.date,p_form_version:checkinAnswerDraft.version,p_updated_at:checkinAnswerDraft.updated,p_request_id:checkinRetry.id,p_answers:answers},owner,epoch);
+        await uploadCheckinPhotos(owner,epoch);
+        if(!checkinCurrent(owner,epoch))return;
+        if(!checkinRetry)checkinRetry={signature,id:crypto.randomUUID()};checkinControls();
+        await checkinRpc("save_private_checkin_with_photos",{p_household:checkinHousehold,p_date:checkinEditor.date,p_form_version:checkinAnswerDraft.version,p_updated_at:checkinAnswerDraft.updated,p_request_id:checkinRetry.id,p_answers:answers,p_photo_ids:photoIds},owner,epoch);
         if(!checkinCurrent(owner,epoch))return;saved=true;
-        $("healthCheckinDialog").close();checkinAnswerDraft=null;checkinRetry=null;$("checkinQuestions").textContent="";$("checkinFormDescription").textContent="";
+        $("healthCheckinDialog").close();resetCheckinPhotoDraft();checkinAnswerDraft=null;checkinRetry=null;$("checkinQuestions").textContent="";$("checkinFormDescription").textContent="";
         await loadData();if(!checkinCurrent(owner,epoch))return;renderAll();invalidateHealthHistory();toast("Private check-in saved.");
       }catch(err){if(checkinCurrent(owner,epoch)){if(err.definite)checkinRetry=null;const text=saved?"Check-in saved. Refresh the dashboard to see the latest values.":err?.message||"Could not save. Your draft is still open; try again.";checkinMessage("checkinAnswerMessage",text,true);toast(text,true);}}
       finally{if(checkinCurrent(owner,epoch)){checkinBusy=false;checkinControls();}}
@@ -4452,7 +4564,7 @@
       }catch(err){if(checkinCurrent(owner,epoch))checkinMessage("checkinCustomizeMessage",err?.message||"Could not save customization. Your draft is still open.",true);}
       finally{if(checkinCurrent(owner,epoch)){checkinBusy=false;checkinControls();}}
     }
-    function closeCheckinEditor(){if(!checkinBusy||(!checkinDraft&&!checkinAnswerDraft))resetCheckinCustomization(false);}
+    function closeCheckinEditor(){if(!checkinBusy||(!checkinDraft&&!checkinAnswerDraft)||(checkinAnswerDraft&&!checkinRetry))resetCheckinCustomization(false);}
     function customCheckinValue(q,answer){
       const v=answer?.value;if(v==null||v==="")return "Not recorded";
       if(q.kind==="yesno")return v?"Yes":"No";
@@ -6448,6 +6560,10 @@
     $("closeHealthCheckin").addEventListener("click",closeCheckinEditor);
     $("cancelHealthCheckin").addEventListener("click",closeCheckinEditor);
     $("healthCheckinForm").addEventListener("submit",saveHealthCheckinForm);
+    $("checkinQuestions").addEventListener("change",addCheckinPhotos);
+    $("checkinQuestions").addEventListener("click",e=>{const view=e.target.closest("[data-photo-view]");if(view){viewCheckinPhoto(view);return;}const remove=e.target.closest("[data-photo-remove]");if(remove&&!checkinBusy){for(const [key,photos] of checkinPhotoDraft){const photo=photos.find(p=>p.id===remove.dataset.photoRemove);if(photo){revokeCheckinPhotoUrl(photo.url);checkinPhotoDraft.set(key,photos.filter(p=>p!==photo));break;}}renderCheckinPhotoLists();}});
+    $("healthHistoryAnswers").addEventListener("click",e=>{const button=e.target.closest("[data-photo-view]");if(button)viewCheckinPhoto(button);});
+    $("healthHistoryDetail").addEventListener("close",()=>clearCheckinPhotoViews($("healthHistoryAnswers")));
     $("customizeHealthCheckin").addEventListener("click",openCheckinCustomization);
     $("closeCheckinCustomization").addEventListener("click",closeCheckinEditor);
     $("cancelCheckinCustomization").addEventListener("click",closeCheckinEditor);
@@ -6640,6 +6756,7 @@
     });
 
     sb.auth.onAuthStateChange((event,session)=>{
+      if(session?.user?.id&&state.user?.id&&session.user.id!==state.user.id)clearCheckinPhotoViews();
       if(checkinOwner&&session?.user?.id&&session.user.id!==checkinOwner)resetCheckinCustomization();
       if(passwordChangeOwner&&session?.user?.id&&session.user.id!==passwordChangeOwner)clearAccountSecurity();
       if(event==="SIGNED_OUT"){clearPrivateViews();resetTaskSuggestions();location.reload();}

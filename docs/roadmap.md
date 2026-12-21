@@ -17,6 +17,9 @@ publication.
 - Private customizable daily check-ins: question wording, ordering, visibility,
   optional/required answers, notes, six answer types, preview and reminder controls.
   Saved question snapshots preserve history. [Behavior](custom-private-checkins.md).
+- Multiple private photos with check-in answers: camera/library selection, preview,
+  saved history, owner-only Storage and automatic abandoned-upload cleanup.
+  [Behavior and limits](checkin-photos.md).
 - Private descriptive Health trends, optional task duration estimates and reviewed
   calendar-gap suggestions; simplified Health cards and collapsible recent entries.
 - Private assistant preferences and saved-memory controls, with context-aware

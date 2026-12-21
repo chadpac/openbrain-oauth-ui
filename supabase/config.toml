@@ -34,3 +34,7 @@ verify_jwt = false
 verify_jwt = false
 [functions.run-background-routines]
 verify_jwt = false
+
+# Photo requests validate auth.getUser; hourly cleanup validates the Vault scheduler token.
+[functions.private-checkin-photos]
+verify_jwt = false

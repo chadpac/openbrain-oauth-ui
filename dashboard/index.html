@@ -274,6 +274,7 @@
     .account-settings{padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}
     .account-settings .setting-value,#passwordChangeEmail{overflow-wrap:anywhere}
     @media(max-width:650px){.space-detail>.overview-head>div:first-child{flex-basis:100%}.spaces-grid{grid-template-columns:1fr}.space-section{padding:14px}.space-section-head{align-items:flex-start;flex-wrap:wrap}.space-card h4{font-size:18px}}
+    .checkin-editor-question{padding:16px;border:1px solid var(--line);border-radius:14px;display:grid;gap:8px;min-width:0;background:#fafcfc}.checkin-editor-question label,.checkin-editor-question strong{overflow-wrap:anywhere}.checkin-editor-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.checkin-editor-flags{display:flex;flex-wrap:wrap;gap:12px;margin:7px 0}.checkin-editor-range{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px}.checkin-editor-range>div{min-width:0}.checkin-editor-settings{border:1px solid var(--line);border-radius:12px;padding:12px}.checkin-editor-settings[open]{display:grid;gap:12px}.checkin-editor-settings summary{cursor:pointer;font-weight:750}.checkin-required{font-size:11px;color:var(--muted);font-weight:500}.checkin-clear-answer{font-size:12px;padding:5px 8px;justify-self:start}.checkin-notes-label{display:grid;gap:5px;font-size:12px;margin-top:8px}#checkinQuestions,#checkinQuestionEditor,#checkinQuestionPreview{min-width:0}#checkinQuestionPreview{margin-top:10px}#checkinCustomizeDialog .controls{flex-wrap:wrap}#checkinCustomizeDialog select{min-width:0;max-width:100%}#checkinCustomizeDialog .modalfoot{flex-wrap:wrap}#checkinCustomizeDialog .modalfoot button{white-space:normal}#checkinQuestionPreview input,#checkinQuestionPreview textarea{opacity:.85}.checkin-question{min-width:0}.checkin-question legend{max-width:100%;overflow-wrap:anywhere}
   </style>
 </head>
 <body>
@@ -544,11 +545,11 @@
         <div id="healthCheckinCard" class="health-checkin-card">
           <div>
             <div class="health-checkin-kicker">Daily private check-in</div>
-            <div class="health-checkin-title">🌿 Evening Health &amp; Wellbeing Check-in</div>
+            <div id="healthCheckinCardTitle" class="health-checkin-title">🌿 Evening Health &amp; Wellbeing Check-in</div>
             <div id="healthCheckinMeta" class="health-checkin-meta">A quick look at nutrition, hydration, activity, sleep, hunger, energy, mood, and what helped today.</div>
             <div id="healthCheckinStatus" class="health-checkin-status pending">Not completed today</div>
           </div>
-          <button id="openHealthCheckin" class="primary" type="button">Start check-in</button>
+          <div class="controls"><button id="openHealthCheckin" class="primary" type="button">Start check-in</button><button id="customizeHealthCheckin" class="ghost" type="button">Customize check-in</button></div>
         </div>
         <details id="healthTrendsSection" class="checkin-history">
           <summary>Health trends</summary>
@@ -947,87 +948,39 @@
     <div class="modalbody"><div id="healthHistoryDetailMeta" class="subtitle"></div><dl id="healthHistoryAnswers" class="history-answers"></dl></div>
   </dialog>
 
-  <dialog id="healthCheckinDialog">
+  <dialog id="healthCheckinDialog" aria-labelledby="healthCheckinDialogTitle">
     <form id="healthCheckinForm">
-      <div class="modalhead"><h3 id="healthCheckinDialogTitle">Evening Health &amp; Wellbeing Check-in</h3><button id="closeHealthCheckin" class="ghost" type="button">Close</button></div>
+      <div class="modalhead"><h3 id="healthCheckinDialogTitle">Daily private check-in</h3><button id="closeHealthCheckin" class="ghost" type="button">Close</button></div>
       <div class="modalbody checkin-form-body">
-        <div class="subtitle">This is private to you. Aim for useful information, not a perfect day.</div>
-
-        <fieldset class="checkin-question">
-          <legend>1. Followed planned meals?</legend>
-          <div class="checkin-choice-row">
-            <label class="checkin-choice"><input type="radio" name="checkin_planned_meals" value="yes"> Yes</label>
-            <label class="checkin-choice"><input type="radio" name="checkin_planned_meals" value="mostly"> Mostly</label>
-            <label class="checkin-choice"><input type="radio" name="checkin_planned_meals" value="no"> No</label>
-          </div>
-        </fieldset>
-
-        <fieldset class="checkin-question">
-          <legend>2. Vegetables and fiber?</legend>
-          <div class="checkin-choice-row">
-            <label class="checkin-choice"><input type="radio" name="checkin_vegetables_fiber" value="yes"> Yes</label>
-            <label class="checkin-choice"><input type="radio" name="checkin_vegetables_fiber" value="partly"> Partly</label>
-            <label class="checkin-choice"><input type="radio" name="checkin_vegetables_fiber" value="no"> No</label>
-          </div>
-        </fieldset>
-
-        <fieldset class="checkin-question">
-          <legend>3. Protein adequate for your approved target?</legend>
-          <div class="checkin-choice-row">
-            <label class="checkin-choice"><input type="radio" name="checkin_protein_target" value="yes"> Yes</label>
-            <label class="checkin-choice"><input type="radio" name="checkin_protein_target" value="no"> No</label>
-            <label class="checkin-choice"><input type="radio" name="checkin_protein_target" value="unsure"> Unsure</label>
-          </div>
-        </fieldset>
-
-        <div class="checkin-grid">
-          <div class="checkin-question">
-            <div class="checkin-question-title">4. Water</div>
-            <div class="checkin-number-row"><input id="checkinWater" type="number" inputmode="decimal" min="0" max="300" step="1" placeholder="oz"><span id="checkinWaterTarget" class="checkin-target">of 80 oz</span></div>
-          </div>
-          <div class="checkin-question">
-            <div class="checkin-question-title">5. Walk or workout?</div>
-            <label class="notify-choice" style="width:max-content"><input id="checkinWorkout" type="checkbox"> Yes</label>
-            <input id="checkinWorkoutDetails" maxlength="180" placeholder="Optional: walk 30 min, pickleball, strength…" />
-          </div>
-        </div>
-
-        <div class="checkin-grid">
-          <fieldset class="checkin-question">
-            <legend>6. Hunger</legend>
-            <div class="checkin-choice-row">
-              <label class="checkin-choice"><input type="radio" name="checkin_hunger" value="1">1</label><label class="checkin-choice"><input type="radio" name="checkin_hunger" value="2">2</label><label class="checkin-choice"><input type="radio" name="checkin_hunger" value="3">3</label><label class="checkin-choice"><input type="radio" name="checkin_hunger" value="4">4</label><label class="checkin-choice"><input type="radio" name="checkin_hunger" value="5">5</label>
-            </div><small>1 = very low · 5 = very high</small>
-          </fieldset>
-          <fieldset class="checkin-question">
-            <legend>7. Energy</legend>
-            <div class="checkin-choice-row">
-              <label class="checkin-choice"><input type="radio" name="checkin_energy" value="1">1</label><label class="checkin-choice"><input type="radio" name="checkin_energy" value="2">2</label><label class="checkin-choice"><input type="radio" name="checkin_energy" value="3">3</label><label class="checkin-choice"><input type="radio" name="checkin_energy" value="4">4</label><label class="checkin-choice"><input type="radio" name="checkin_energy" value="5">5</label>
-            </div><small>1 = very low · 5 = very high</small>
-          </fieldset>
-        </div>
-
-        <div class="checkin-grid">
-          <fieldset class="checkin-question">
-            <legend>8. Mood</legend>
-            <div class="checkin-choice-row">
-              <label class="checkin-choice"><input type="radio" name="checkin_mood" value="1">1</label><label class="checkin-choice"><input type="radio" name="checkin_mood" value="2">2</label><label class="checkin-choice"><input type="radio" name="checkin_mood" value="3">3</label><label class="checkin-choice"><input type="radio" name="checkin_mood" value="4">4</label><label class="checkin-choice"><input type="radio" name="checkin_mood" value="5">5</label>
-            </div><small>1 = very low · 5 = very good</small>
-          </fieldset>
-          <fieldset class="checkin-question">
-            <legend>9. Sleep last night</legend>
-            <div class="checkin-duration-row">
-              <label for="checkinSleep">Hours<input id="checkinSleep" type="number" inputmode="numeric" min="0" max="24" step="1" placeholder="0" /></label>
-              <label for="checkinSleepMinutes">Minutes<input id="checkinSleepMinutes" type="number" inputmode="numeric" min="0" max="59" step="1" placeholder="0" /></label>
-            </div>
-            <small>Leave both blank if not recorded.</small>
-          </fieldset>
-        </div>
-
-        <div class="checkin-question"><div class="checkin-question-title">10. Biggest win today</div><textarea id="checkinWin" maxlength="1000" placeholder="What went well?"></textarea></div>
-        <div class="checkin-question"><div class="checkin-question-title">11. One obstacle</div><textarea id="checkinObstacle" maxlength="1000" placeholder="What made today harder?"></textarea></div>
+        <p id="checkinFormDescription" class="subtitle"></p>
+        <p id="checkinAnswerMessage" class="setting-note" role="status" aria-live="polite"></p>
+        <div id="checkinQuestions" class="checkin-form-body"></div>
       </div>
       <div class="modalfoot"><button id="cancelHealthCheckin" class="ghost" type="button">Cancel</button><button id="saveHealthCheckin" class="primary" type="submit">Save check-in</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="checkinCustomizeDialog" aria-labelledby="checkinCustomizeTitle">
+    <form id="checkinCustomizeForm">
+      <div class="modalhead"><h3 id="checkinCustomizeTitle">Customize your check-in</h3><button id="closeCheckinCustomization" class="ghost" type="button">Close</button></div>
+      <div class="modalbody checkin-form-body">
+        <p id="checkinCustomizeMessage" class="setting-note" role="status" aria-live="polite"></p>
+        <div><label for="checkinCustomTitle">Check-in title</label><input id="checkinCustomTitle" required maxlength="100"></div>
+        <div><label for="checkinCustomDescription">Introduction (optional)</label><textarea id="checkinCustomDescription" maxlength="500"></textarea></div>
+        <details class="checkin-editor-settings"><summary>Reminder and water target</summary>
+          <label class="notify-choice"><input id="checkinReminderEnabled" type="checkbox"> Daily reminder enabled</label>
+          <div><label for="checkinReminderTime">Reminder time (household time zone)</label><input id="checkinReminderTime" type="time" required></div>
+          <div><label for="checkinWaterTarget">Water target (oz)</label><input id="checkinWaterTarget" type="number" inputmode="decimal" min="1" max="300" step="any" required></div>
+          <p class="setting-note">Uses your existing notification settings and quiet hours. Phone notifications also require notifications to be enabled on that device.</p>
+        </details>
+        <div id="checkinDraftStatus" class="setting-note"></div>
+        <div id="checkinQuestionEditor" class="checkin-form-body"></div>
+        <div class="controls"><label for="checkinNewQuestionType">New answer type</label><select id="checkinNewQuestionType"><option value="text">Short answer</option><option value="number">Number</option><option value="yesno">Yes / no</option><option value="choice">Multiple choice</option><option value="rating">Rating</option><option value="duration">Hours and minutes</option></select><button id="addCheckinQuestion" class="ghost" type="button">+ Add question</button></div>
+        <button id="resetCheckinQuestions" class="ghost" type="button">Restore original questions</button>
+        <p class="setting-note">Restoring replaces this unsaved question list. Your reminder settings and saved answers stay as they are. New custom answers appear in check-in history; trends continue to use the original measures.</p>
+        <details id="checkinPreview" class="checkin-editor-settings"><summary>Preview your check-in</summary><h4 id="checkinPreviewTitle"></h4><p class="setting-note">Preview only. No answers are saved here.</p><div id="checkinQuestionPreview" class="checkin-form-body"></div></details>
+      </div>
+      <div class="modalfoot"><button id="cancelCheckinCustomization" class="ghost" type="button">Cancel</button><button id="saveCheckinCustomization" class="primary" type="submit">Save customization</button></div>
     </form>
   </dialog>
 
@@ -1568,7 +1521,7 @@
     const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
     const $ = (id) => document.getElementById(id);
-    const state = { user:null, member:null, household:null, members:[], memberAuth:{}, tasks:[], events:[], eventNotifications:[], notificationPreferences:null,quietHoursLoaded:false,assistantPreferences:null,assistantPreferencesSaving:false,assistantMemoryRemoving:null,assistantPreferencesLoaded:false,assistantPreferencesDirty:false,assistantContextVersion:"",assistantMemoryControls:null,googleCalendarStatus:null, googleCalendars:[], googleEvents:[], googleCalendarBusy:false, goals:[], habits:[], habitCompletions:[], memories:[], semanticMemories:null, memorySearch:"", lists:[], listItems:[], activeListId:null, listShoppingMode:false, healthTrackers:[], healthEntries:[], healthCheckins:[], healthCheckinPrefs:null, healthHistory:null, healthTrends:null, weeklyPlans:[], inbox:[], pendingInboxProcess:null, filter:"active", search:"", memberFilter:"", taskScope:"", eventScope:"", aiMessages:[], aiBusy:false, aiTodayBrief:null, aiWeekBrief:null, aiBriefBusy:{today:false,week:false} };
+    const state = { user:null, member:null, household:null, members:[], memberAuth:{}, tasks:[], events:[], eventNotifications:[], notificationPreferences:null,quietHoursLoaded:false,assistantPreferences:null,assistantPreferencesSaving:false,assistantMemoryRemoving:null,assistantPreferencesLoaded:false,assistantPreferencesDirty:false,assistantContextVersion:"",assistantMemoryControls:null,googleCalendarStatus:null, googleCalendars:[], googleEvents:[], googleCalendarBusy:false, goals:[], habits:[], habitCompletions:[], memories:[], semanticMemories:null, memorySearch:"", lists:[], listItems:[], activeListId:null, listShoppingMode:false, healthTrackers:[], healthEntries:[], healthCheckins:[], healthCheckinPrefs:null, healthCheckinConfig:null, healthHistory:null, healthTrends:null, weeklyPlans:[], inbox:[], pendingInboxProcess:null, filter:"active", search:"", memberFilter:"", taskScope:"", eventScope:"", aiMessages:[], aiBusy:false, aiTodayBrief:null, aiWeekBrief:null, aiBriefBusy:{today:false,week:false} };
     let deferredInstallPrompt=null;
     let listRealtimeChannel=null;
     let listRealtimeTimer=null;
@@ -2271,7 +2224,7 @@
     }
 
     function showApp(){
-      if(state.healthHistory?.owner!==state.user.id || state.healthTrends?.owner!==state.user.id)clearPrivateViews();
+      if((state.healthHistory&&state.healthHistory.owner!==state.user.id)||(state.healthTrends&&state.healthTrends.owner!==state.user.id)||(checkinOwner&&checkinOwner!==state.user.id))clearPrivateViews();
       $("loginScreen").classList.add("hidden"); $("app").classList.remove("hidden");
       $("displayName").textContent=state.member.display_name;
       renderAccountSecurity();
@@ -2293,7 +2246,8 @@
     }
 
     async function loadData(){
-      const [membersRes, householdRes, tasksRes, eventsRes, eventNotificationsRes, goalsRes, habitsRes, habitCompletionsRes, memoriesRes, listsRes, listItemsRes, healthTrackersRes, healthEntriesRes, healthCheckinsRes, healthCheckinPrefsRes, weeksRes, inboxRes]=await Promise.all([
+      const loadOwner=state.user?.id,loadHousehold=state.member?.household_id;
+      const [membersRes, householdRes, tasksRes, eventsRes, eventNotificationsRes, goalsRes, habitsRes, habitCompletionsRes, memoriesRes, listsRes, listItemsRes, healthTrackersRes, healthEntriesRes, healthCheckinsRes, healthCheckinPrefsRes, healthCheckinConfigRes, weeksRes, inboxRes]=await Promise.all([
         sb.from("household_members").select("user_id,household_id,display_name,role,telegram_enabled,joined_at").eq("household_id",state.member.household_id).order("display_name"),
         sb.from("households").select("id,name,timezone").eq("id",state.member.household_id).maybeSingle(),
         sb.from("family_tasks").select("*").eq("household_id",state.member.household_id).order("remind_at",{ascending:true,nullsFirst:false}),
@@ -2309,9 +2263,11 @@
         sb.from("health_entries").select("*").eq("owner_user_id",state.user.id).order("logged_at",{ascending:false}).limit(1000),
         sb.from("health_checkins").select("*").eq("owner_user_id",state.user.id).gte("checkin_date",new Date(Date.now()-45*86400000).toISOString().slice(0,10)).order("checkin_date",{ascending:false}),
         sb.from("health_checkin_preferences").select("*").eq("owner_user_id",state.user.id).maybeSingle(),
+        sb.from("health_checkin_forms").select("owner_user_id,household_id,version,form").eq("owner_user_id",state.user.id).eq("household_id",state.member.household_id).maybeSingle(),
         sb.from("weekly_plans").select("*").eq("owner_user_id",state.user.id).order("week_start",{ascending:false}).limit(12),
         sb.from("inbox_items").select("*").eq("owner_user_id",state.user.id).eq("status","unprocessed").order("created_at",{ascending:false}).limit(50)
       ]);
+      if(state.user?.id!==loadOwner||state.member?.household_id!==loadHousehold)return;
       if(membersRes.error) throw membersRes.error;
       if(householdRes.error) throw householdRes.error;
       if(tasksRes.error) throw tasksRes.error;
@@ -2327,9 +2283,10 @@
       if(healthEntriesRes.error) throw healthEntriesRes.error;
       if(healthCheckinsRes.error) throw healthCheckinsRes.error;
       if(healthCheckinPrefsRes.error) throw healthCheckinPrefsRes.error;
+      if(healthCheckinConfigRes.error) throw healthCheckinConfigRes.error;
       if(weeksRes.error) throw weeksRes.error;
       if(inboxRes.error) throw inboxRes.error;
-      state.members=membersRes.data||[]; state.household=householdRes.data; state.tasks=tasksRes.data||[]; state.events=eventsRes.data||[]; state.eventNotifications=eventNotificationsRes.data||[]; state.goals=goalsRes.data||[]; state.habits=habitsRes.data||[]; state.habitCompletions=habitCompletionsRes.data||[]; state.memories=memoriesRes.data||[]; state.lists=listsRes.data||[]; state.listItems=listItemsRes.data||[]; state.healthTrackers=healthTrackersRes.data||[]; state.healthEntries=healthEntriesRes.data||[]; state.healthCheckins=healthCheckinsRes.data||[]; state.healthCheckinPrefs=healthCheckinPrefsRes.data||null; state.weeklyPlans=weeksRes.data||[]; state.inbox=inboxRes.data||[];
+      state.members=membersRes.data||[]; state.household=householdRes.data; state.tasks=tasksRes.data||[]; state.events=eventsRes.data||[]; state.eventNotifications=eventNotificationsRes.data||[]; state.goals=goalsRes.data||[]; state.habits=habitsRes.data||[]; state.habitCompletions=habitCompletionsRes.data||[]; state.memories=memoriesRes.data||[]; state.lists=listsRes.data||[]; state.listItems=listItemsRes.data||[]; state.healthTrackers=healthTrackersRes.data||[]; state.healthEntries=healthEntriesRes.data||[]; state.healthCheckins=healthCheckinsRes.data||[]; state.healthCheckinPrefs=healthCheckinPrefsRes.data||null; state.healthCheckinConfig=healthCheckinConfigRes.data?.owner_user_id===loadOwner?healthCheckinConfigRes.data:null; state.weeklyPlans=weeksRes.data||[]; state.inbox=inboxRes.data||[];
       state.memberAuth={};
       if(isAdmin()){
         try{
@@ -4035,8 +3992,10 @@
       $("healthHistoryList").setAttribute("aria-busy",String(loading));
       $("healthHistoryStatus").textContent=loading?"Loading saved check-ins…":!h?.loaded?(h?.error?"History could not be loaded.":"Open history to load your saved check-ins."):!h.rows.length?"No saved check-ins in these dates.":"Showing "+h.rows.length+" saved check-in"+(h.rows.length===1?"":"s")+(h.hasMore?". Older check-ins are available.":". You’ve reached the end of these dates.");
       $("healthHistoryList").innerHTML=(h?.rows||[]).map(row=>{
-        const count=CHECKIN_HISTORY_FIELDS.filter(([key])=>historyFieldEntries(row,key).some(historyHasValue)).length;
-        return '<button class="history-row" type="button" data-health-checkin-view="'+esc(row.id)+'"><div><strong>'+esc(healthHistoryDate(row.checkin_date))+'</strong><div class="health-sub">'+count+' of 11 answers recorded</div></div><span>View check-in</span></button>';
+        const questions=row.form_snapshot?.form?.questions?.filter(q=>q.enabled);
+        const count=questions?questions.filter(q=>row.answers?.[q.id]?.value!=null&&row.answers[q.id].value!=="").length:CHECKIN_HISTORY_FIELDS.filter(([key])=>historyFieldEntries(row,key).some(historyHasValue)).length;
+        const total=questions?questions.length:11;
+        return '<button class="history-row" type="button" data-health-checkin-view="'+esc(row.id)+'"><div><strong>'+esc(healthHistoryDate(row.checkin_date))+'</strong><div class="health-sub">'+count+' of '+total+' answers recorded</div></div><span>View check-in</span></button>';
       }).join("");
     }
 
@@ -4055,7 +4014,7 @@
       renderHealthHistory();
       try{
         let query=sb.from("health_checkins")
-          .select("id,owner_user_id,checkin_date,logged_at,updated_at,entries:health_entries(id,owner_user_id,value_number,value_text,rating,notes,tracker:health_trackers(checkin_key,name,unit,value_kind))")
+          .select("id,owner_user_id,checkin_date,logged_at,updated_at,form_snapshot,answers,entries:health_entries(id,owner_user_id,value_number,value_text,rating,notes,tracker:health_trackers(checkin_key,name,unit,value_kind))")
           .eq("owner_user_id",owner).eq("entries.owner_user_id",owner)
           .order("checkin_date",{ascending:false}).limit(21);
         if(h.from)query=query.gte("checkin_date",h.from);
@@ -4103,7 +4062,9 @@
       $("healthHistoryDetailTitle").textContent=healthHistoryDate(row.checkin_date);
       $("healthHistoryDetailMeta").textContent="Saved Evening Health & Wellbeing check-in · Private to you";
       const answerHtml=(entries)=>entries.length?entries.map(entry=>esc(historyAnswerValue(entry))+(entry.notes?'<div class="history-notes">Notes: '+esc(entry.notes)+'</div>':"")).join('<hr>'):"Not recorded";
-      const fields=CHECKIN_HISTORY_FIELDS.map(([key,label])=>'<div class="history-answer"><dt>'+esc(label)+'</dt><dd>'+answerHtml(historyFieldEntries(row,key))+'</dd></div>');
+      const savedForm=row.form_snapshot?.form;
+      if(savedForm)$("healthHistoryDetailMeta").textContent=savedForm.title+" · Private to you";
+      const fields=savedForm?savedForm.questions.filter(q=>q.enabled).map(q=>'<div class="history-answer"><dt>'+esc(q.label)+'</dt><dd>'+esc(customCheckinValue(q,row.answers?.[q.id]))+(row.answers?.[q.id]?.notes?'<div class="history-notes">Notes: '+esc(row.answers[q.id].notes)+'</div>':"")+'</dd></div>'):CHECKIN_HISTORY_FIELDS.map(([key,label])=>'<div class="history-answer"><dt>'+esc(label)+'</dt><dd>'+answerHtml(historyFieldEntries(row,key))+'</dd></div>');
       const known=new Set(CHECKIN_HISTORY_FIELDS.map(([key])=>key));
       for(const entry of row.entries.filter(entry=>!known.has(entry.tracker?.checkin_key))){
         fields.push('<div class="history-answer"><dt>'+esc(entry.tracker?.name||"Additional recorded answer")+'</dt><dd>'+answerHtml([entry])+'</dd></div>');
@@ -4113,7 +4074,7 @@
     }
 
     let healthTrendsRequest=0,taskSlotsRequest=0,taskSlotDraft=null;
-    function clearPrivateViews(){clearAccountSecurity();resetSpaces(true);resetRoutines();googleCalendarReadEpoch++;state.googleCalendarBusy=false;state.googleCalendarStatus=null;state.googleCalendars=[];state.googleEvents=[];resetGoogleEventCreation();resetGmail();state.googleCalendarRefreshedAt=null;resetActivity();resetAssistantPersonalization();resetHealthHistory();resetHealthTrends();resetTaskSuggestions();if($("editor").open)$("editor").close();}
+    function clearPrivateViews(){resetCheckinCustomization();clearAccountSecurity();resetSpaces(true);resetRoutines();googleCalendarReadEpoch++;state.googleCalendarBusy=false;state.googleCalendarStatus=null;state.googleCalendars=[];state.googleEvents=[];resetGoogleEventCreation();resetGmail();state.googleCalendarRefreshedAt=null;resetActivity();resetAssistantPersonalization();resetHealthHistory();resetHealthTrends();resetTaskSuggestions();if($("editor").open)$("editor").close();}
     function resetHealthTrends(){
       healthTrendsRequest++;state.healthTrends=null;
       $("healthTrendsSection").open=false;$("healthTrendPeriod").value="7";
@@ -4265,6 +4226,8 @@
       const checkin=todayHealthCheckin();
       const status=$("healthCheckinStatus");
       const button=$("openHealthCheckin");
+      const config=state.healthCheckinConfig?.owner_user_id===state.user?.id?state.healthCheckinConfig.form:null;
+      $("healthCheckinCardTitle").textContent="🌿 "+(config?.title||"Evening Health & Wellbeing Check-in");
       const prefs=state.healthCheckinPrefs;
       const reminder=prefs?.enabled===false?"Reminder off":"Reminder "+formatReminderTime(prefs?.reminder_time);
       const waterTarget=Number(prefs?.water_target_oz||80);
@@ -4307,111 +4270,198 @@
     }
     // END CHECKIN SLEEP DURATION
 
-    function openHealthCheckin(){
-      const checkin=todayHealthCheckin();
-      $("healthCheckinForm").reset();
-      $("healthCheckinDialogTitle").textContent=checkin?"Edit today's check-in":"Evening Health & Wellbeing Check-in";
-      const target=Number(state.healthCheckinPrefs?.water_target_oz||80);
-      $("checkinWaterTarget").textContent="of "+target+" oz";
-
-      setHealthRadio("checkin_planned_meals",checkinEntry(checkin,"planned_meals")?.value_text);
-      setHealthRadio("checkin_vegetables_fiber",checkinEntry(checkin,"vegetables_fiber")?.value_text);
-      setHealthRadio("checkin_protein_target",checkinEntry(checkin,"protein_target")?.value_text);
-      $("checkinWater").value=checkinEntry(checkin,"water")?.value_number??"";
-      const workout=checkinEntry(checkin,"workout");
-      $("checkinWorkout").checked=workout?.value_text==="yes";
-      $("checkinWorkoutDetails").value=workout?.notes||"";
-      setHealthRadio("checkin_hunger",checkinEntry(checkin,"hunger")?.rating);
-      setHealthRadio("checkin_energy",checkinEntry(checkin,"energy")?.rating);
-      setHealthRadio("checkin_mood",checkinEntry(checkin,"mood")?.rating);
-      const sleep=checkinSleepParts(checkinEntry(checkin,"sleep")?.value_number);
-      $("checkinSleep").value=sleep.hours;
-      $("checkinSleepMinutes").value=sleep.minutes;
-      $("checkinWin").value=checkinEntry(checkin,"biggest_win")?.value_text||"";
-      $("checkinObstacle").value=checkinEntry(checkin,"obstacle")?.value_text||"";
-      $("healthCheckinDialog").showModal();
+    // BEGIN CHECKIN CUSTOMIZATION
+    let checkinEpoch=0,checkinOwner=null,checkinHousehold=null,checkinController=null,checkinBusy=false,checkinEditor=null,checkinDraft=null,checkinAnswerDraft=null,checkinRetry=null;
+    const CHECKIN_KINDS={text:"Short answer",number:"Number",yesno:"Yes / no",choice:"Multiple choice",rating:"Rating",duration:"Hours and minutes"};
+    function checkinCurrent(owner,epoch){return checkinEpoch===epoch&&checkinOwner===owner&&state.user?.id===owner&&state.member?.household_id===checkinHousehold;}
+    function checkinMessage(id,text,error=false){$(id).textContent=text;$(id).className=error?"message err":"setting-note";if(error&&$(id).closest("dialog")?.open)$(id).scrollIntoView({block:"nearest"});}
+    function checkinControls(){
+      for(const id of ["healthCheckinForm","checkinCustomizeForm"]){$(id).querySelectorAll("input,textarea,select,button").forEach(el=>el.disabled=checkinBusy);}
+      $("saveHealthCheckin").disabled=checkinBusy||!checkinAnswerDraft;
+      $("saveCheckinCustomization").disabled=checkinBusy||!checkinDraft;
+      $("saveHealthCheckin").textContent=checkinBusy?"Please wait…":"Save check-in";
+      $("saveCheckinCustomization").textContent=checkinBusy?"Please wait…":"Save customization";
+      for(const id of ["closeHealthCheckin","cancelHealthCheckin","closeCheckinCustomization","cancelCheckinCustomization"])$(id).disabled=checkinBusy&&!!(checkinDraft||checkinAnswerDraft);
+      $("addCheckinQuestion").disabled=checkinBusy||!checkinDraft||checkinDraft.questions.length>=40;
+      if(!checkinBusy&&checkinDraft)$("checkinQuestionEditor").querySelectorAll("[data-edit-question]").forEach((row,i)=>{row.querySelector('[data-question-action="up"]').disabled=i===0;row.querySelector('[data-question-action="down"]').disabled=i===checkinDraft.questions.length-1;});
+      if(!checkinBusy)$("checkinQuestionPreview").querySelectorAll("input,select,textarea").forEach(el=>el.disabled=true);
     }
-
-    function buildCheckinEntry(checkinId,key,loggedAt,{number=null,text=null,rating=null,notes=null}={}){
-      const tracker=checkinTracker(key);
-      if(!tracker)return null;
-      return {
-        checkin_id:checkinId,
-        tracker_id:tracker.id,
-        household_id:state.member.household_id,
-        owner_user_id:state.user.id,
-        logged_at:loggedAt,
-        value_number:number,
-        value_text:text,
-        rating,
-        notes:notes||null,
-        updated_at:new Date().toISOString()
-      };
+    function resetCheckinCustomization(clearConfig=true){
+      checkinEpoch++;checkinController?.abort();checkinController=null;checkinOwner=null;checkinHousehold=null;
+      checkinEditor=null;checkinDraft=null;checkinAnswerDraft=null;checkinRetry=null;checkinBusy=false;if(clearConfig)state.healthCheckinConfig=null;
+      for(const id of ["healthCheckinDialog","checkinCustomizeDialog"])if($(id).open)$(id).close();
+      $("healthCheckinForm").reset();$("checkinCustomizeForm").reset();
+      for(const id of ["checkinQuestions","checkinQuestionEditor","checkinQuestionPreview"])$(id).textContent="";
+      checkinMessage("checkinAnswerMessage","");checkinMessage("checkinCustomizeMessage","");
+      $("checkinPreviewTitle").textContent="";$("checkinDraftStatus").textContent="";$("checkinPreview").open=false;$("healthCheckinDialogTitle").textContent="Daily private check-in";
+      $("checkinFormDescription").textContent="";if(clearConfig)$("healthCheckinCardTitle").textContent="Daily private check-in";
+      checkinControls();
     }
-
-    async function saveHealthCheckinForm(e){
-      e.preventDefault();
-      const button=$("saveHealthCheckin");
-      const original=button.textContent;
-      button.disabled=true;button.textContent="Saving…";
+    async function checkinRpc(name,args,owner,epoch){
+      if(!["get_private_checkin_editor","save_private_checkin_form","save_private_checkin"].includes(name)||!checkinCurrent(owner,epoch))throw new Error("Your account changed. Reopen the check-in.");
+      const {data,error}=await sb.auth.getSession();
+      if(error||!checkinCurrent(owner,epoch)||data?.session?.user?.id!==owner||!data.session.access_token)throw new Error("Please sign in again before saving this private check-in.");
+      const token=data.session.access_token;
+      const verified=await sb.auth.getUser(token);
+      if(verified.error||verified.data?.user?.id!==owner||!checkinCurrent(owner,epoch))throw new Error("Your signed-in account could not be verified. Reopen the check-in.");
+      const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store",credentials:"omit",redirect:"error",signal:checkinController.signal});
+      const result=await response.json();
+      if(!checkinCurrent(owner,epoch))throw new Error("Your account changed. Reopen the check-in.");
+      if(!response.ok){const error=new Error(response.status===401||response.status===403?"Please sign in again to use your private check-in.":result?.message||"Could not save your check-in. Please try again.");error.definite=true;throw error;}
+      return result;
+    }
+    async function loadCheckinEditor(dialog){
+      resetCheckinCustomization(false);
+      const owner=state.user?.id,household=state.member?.household_id;if(!owner||!household){toast("Sign in to customize your private check-in.",true);return null;}
+      checkinOwner=owner;checkinHousehold=household;checkinController=new AbortController();const epoch=checkinEpoch;
+      checkinBusy=true;checkinControls();$(dialog).showModal();
+      const message=dialog==="checkinCustomizeDialog"?"checkinCustomizeMessage":"checkinAnswerMessage";
+      checkinMessage(message,"Loading your private check-in…");
       try{
-        const planned=healthRadioValue("checkin_planned_meals");
-        const vegetables=healthRadioValue("checkin_vegetables_fiber");
-        const protein=healthRadioValue("checkin_protein_target");
-        const hunger=healthRadioValue("checkin_hunger");
-        const energy=healthRadioValue("checkin_energy");
-        const mood=healthRadioValue("checkin_mood");
-        if(!planned)throw new Error("Choose how planned meals went.");
-        if(!vegetables)throw new Error("Choose an answer for vegetables and fiber.");
-        if(!protein)throw new Error("Choose an answer for protein.");
-        if(!hunger||!energy||!mood)throw new Error("Choose hunger, energy, and mood ratings.");
-        const sleep=checkinSleepHours($("checkinSleep").value,$("checkinSleepMinutes").value,checkinEntry(todayHealthCheckin(),"sleep")?.value_number);
-
-        const checkinDate=localDayKey(new Date());
-        const loggedAt=new Date().toISOString();
-        const {data:checkin,error:checkinError}=await sb.from("health_checkins").upsert({
-          household_id:state.member.household_id,
-          owner_user_id:state.user.id,
-          checkin_date:checkinDate,
-          logged_at:loggedAt,
-          updated_at:loggedAt
-        },{onConflict:"owner_user_id,checkin_date"}).select("*").single();
-        if(checkinError)throw checkinError;
-
-        const {error:deleteError}=await sb.from("health_entries").delete().eq("checkin_id",checkin.id);
-        if(deleteError)throw deleteError;
-
-        const water=$("checkinWater").value===""?null:Number($("checkinWater").value);
-        const workout=$("checkinWorkout").checked;
-        const workoutDetails=$("checkinWorkoutDetails").value.trim();
-        const win=$("checkinWin").value.trim();
-        const obstacle=$("checkinObstacle").value.trim();
-
-        const rows=[
-          buildCheckinEntry(checkin.id,"planned_meals",loggedAt,{text:planned}),
-          buildCheckinEntry(checkin.id,"vegetables_fiber",loggedAt,{text:vegetables}),
-          buildCheckinEntry(checkin.id,"protein_target",loggedAt,{text:protein}),
-          water===null?null:buildCheckinEntry(checkin.id,"water",loggedAt,{number:water}),
-          buildCheckinEntry(checkin.id,"workout",loggedAt,{text:workout?"yes":"no",notes:workoutDetails}),
-          buildCheckinEntry(checkin.id,"hunger",loggedAt,{rating:Number(hunger)}),
-          buildCheckinEntry(checkin.id,"energy",loggedAt,{rating:Number(energy)}),
-          buildCheckinEntry(checkin.id,"mood",loggedAt,{rating:Number(mood)}),
-          sleep===null?null:buildCheckinEntry(checkin.id,"sleep",loggedAt,{number:sleep}),
-          win?buildCheckinEntry(checkin.id,"biggest_win",loggedAt,{text:win}):null,
-          obstacle?buildCheckinEntry(checkin.id,"obstacle",loggedAt,{text:obstacle}):null
-        ].filter(Boolean);
-        const {error:entryError}=await sb.from("health_entries").insert(rows);
-        if(entryError)throw entryError;
-
-        $("healthCheckinDialog").close();
-        await loadData();renderAll();invalidateHealthHistory();
-        toast("Evening check-in saved.");
-      }catch(err){
-        toast(err?.message||"Unable to save the check-in.",true);
-      }finally{
-        button.disabled=false;button.textContent=original;
-      }
+        const date=localDayKey(new Date());
+        const result=await checkinRpc("get_private_checkin_editor",{p_household:household,p_date:date},owner,epoch);
+        if(result.owner_user_id!==owner||result.household_id!==household||!Array.isArray(result.form?.questions)||!Array.isArray(result.defaults?.questions))throw new Error("Your private check-in could not be verified. Close and try again.");
+        checkinEditor={...result,date};state.healthCheckinConfig={owner_user_id:owner,household_id:household,version:result.version,form:result.form};renderHealthCheckinCard();
+        checkinMessage(message,"");return {owner,epoch,result};
+      }catch(err){if(checkinCurrent(owner,epoch))checkinMessage(message,err?.message||"Could not load the check-in. Close and try again.",true);return null;}
+      finally{if(checkinCurrent(owner,epoch)){checkinBusy=false;checkinControls();}}
     }
+    function checkinAnswerId(q,prefix="checkin"){
+      if(prefix==="checkin")return ({sleep:"checkinSleep",water:"checkinWater",biggest_win:"checkinWin",obstacle:"checkinObstacle"})[q.id]||prefix+"_"+q.id;
+      return prefix+"_"+q.id;
+    }
+    function checkinQuestionsHtml(form,answers={},preview=false){
+      const prefix=preview?"checkinPreview":"checkin",disabled=preview?" disabled":"";
+      return form.questions.filter(q=>q.enabled).map((q,i)=>{
+        const id=checkinAnswerId(q,prefix),v=answers[q.id]?.value??null,req=q.required?" required":"",kind=q.kind;
+        let input="";
+        if(kind==="choice"||kind==="rating"||kind==="yesno"){
+          const options=kind==="choice"?q.options:kind==="yesno"?[true,false]:Array.from({length:Math.max(0,Math.min(11,Math.trunc(Number(q.max)-Number(q.min)+1)))},(_,n)=>Number(q.min)+n);
+          input='<div class="checkin-choice-row">'+options.map(option=>'<label class="checkin-choice"><input type="radio" name="'+prefix+'_'+esc(q.id)+'" value="'+esc(String(option))+'"'+(v!==null&&String(v)===String(option)?" checked":"")+req+disabled+'> '+esc(kind==="yesno"?(option?"Yes":"No"):(q.id.startsWith("custom_")?String(option):({yes:"Yes",no:"No",mostly:"Mostly",partly:"Partly",unsure:"Unsure"})[option]||String(option)))+'</label>').join("")+'</div>';
+          if(!q.required)input+='<button type="button" class="ghost checkin-clear-answer" data-clear-answer="'+esc(q.id)+'"'+disabled+'>Clear answer</button>';
+        }else if(kind==="duration"){
+          const parts=checkinSleepParts(v);
+          input='<div class="checkin-duration-row"><label for="'+esc(id)+'">Hours<input data-answer="hours" id="'+esc(id)+'" type="number" inputmode="numeric" min="0" max="24" step="1" placeholder="0" value="'+esc(parts.hours)+'"'+disabled+'></label><label for="'+esc(id)+'Minutes">Minutes<input data-answer="minutes" id="'+esc(id)+'Minutes" type="number" inputmode="numeric" min="0" max="59" step="1" placeholder="0" value="'+esc(parts.minutes)+'"'+disabled+'></label></div><small>'+ (q.required?"Enter hours, minutes, or both.":"Leave both blank if not recorded.")+'</small>';
+        }else if(kind==="number"){
+          input='<div class="checkin-number-row"><input aria-label="'+esc(q.label)+'" data-answer="value" id="'+esc(id)+'" type="number" inputmode="decimal" min="'+esc(q.min)+'" max="'+esc(q.max)+'" step="'+esc(q.step)+'" value="'+esc(v??"")+'"'+req+disabled+'><span class="checkin-target">'+esc(q.unit)+(q.id==="water"?' · target '+esc(form.water_target_oz)+' oz':"")+'</span></div>';
+        }else input='<textarea aria-label="'+esc(q.label)+'" data-answer="value" id="'+esc(id)+'" maxlength="2000"'+req+disabled+'>'+esc(v??"")+'</textarea>';
+        if(q.notes)input+='<label class="checkin-notes-label">Optional notes<textarea data-answer="notes" maxlength="1000"'+disabled+'>'+esc(answers[q.id]?.notes||"")+'</textarea></label>';
+        return '<fieldset class="checkin-question" data-checkin-answer="'+esc(q.id)+'"><legend>'+esc(String(i+1)+". "+q.label)+(q.required?' <span class="checkin-required">(required)</span>':"")+'</legend>'+(q.help?'<p class="setting-note">'+esc(q.help)+'</p>':"")+input+'</fieldset>';
+      }).join("");
+    }
+    function collectCheckinAnswers(){
+      const draft=checkinAnswerDraft,answers={};
+      for(const q of draft.form.questions.filter(q=>q.enabled)){
+        const row=$("checkinQuestions").querySelector('[data-checkin-answer="'+CSS.escape(q.id)+'"]');let value=null;
+        if(q.kind==="duration")value=checkinSleepHours(row.querySelector('[data-answer="hours"]').value,row.querySelector('[data-answer="minutes"]').value,draft.answers[q.id]?.value);
+        else if(["choice","rating","yesno"].includes(q.kind)){
+          const selected=row.querySelector('input:checked');
+          if(selected)value=q.kind==="rating"?Number(selected.value):q.kind==="yesno"?selected.value==="true":selected.value;
+        }else{const text=row.querySelector('[data-answer="value"]').value.trim();value=text===""?null:q.kind==="number"?Number(text):text;}
+        if(q.required&&value===null)throw new Error("Please answer: "+q.label);
+        if(typeof value==="number"&&(!Number.isFinite(value)||value<q.min||value>q.max))throw new Error("Answer is outside the allowed range: "+q.label);
+        const notes=(row.querySelector('[data-answer="notes"]')?.value??draft.answers[q.id]?.notes??"").trim();
+        answers[q.id]={value,notes};
+      }
+      return answers;
+    }
+    async function openHealthCheckin(){
+      const loaded=await loadCheckinEditor("healthCheckinDialog");if(!loaded||!checkinCurrent(loaded.owner,loaded.epoch))return;
+      const {result}=loaded,record=result.record;
+      checkinAnswerDraft={form:record?.form||result.form,answers:record?.answers||{},version:record?.form_version??result.version,updated:record?.updated_at??null};
+      $("healthCheckinDialogTitle").textContent=checkinAnswerDraft.form.title;
+      $("checkinFormDescription").textContent=checkinAnswerDraft.form.description;
+      $("checkinQuestions").innerHTML=checkinQuestionsHtml(checkinAnswerDraft.form,checkinAnswerDraft.answers);
+      checkinMessage("checkinAnswerMessage",record?"Editing today’s saved check-in. It keeps the questions from when it was first saved. Customizations apply to new check-ins.":"Private to you. You can leave optional questions blank.");
+      checkinControls();
+    }
+    async function saveHealthCheckinForm(e){
+      e.preventDefault();if(checkinBusy||!checkinAnswerDraft)return;
+      const owner=checkinOwner,epoch=checkinEpoch;let saved=false;
+      try{
+        const answers=collectCheckinAnswers(),signature=JSON.stringify(answers);
+        if(checkinRetry&&checkinRetry.signature!==signature)throw new Error("A previous save may have reached the server. Retry with the same answers, or close and reopen to verify what was saved before editing.");
+        if(!checkinRetry)checkinRetry={signature,id:crypto.randomUUID()};
+        checkinBusy=true;checkinControls();
+        await checkinRpc("save_private_checkin",{p_household:checkinHousehold,p_date:checkinEditor.date,p_form_version:checkinAnswerDraft.version,p_updated_at:checkinAnswerDraft.updated,p_request_id:checkinRetry.id,p_answers:answers},owner,epoch);
+        if(!checkinCurrent(owner,epoch))return;saved=true;
+        $("healthCheckinDialog").close();checkinAnswerDraft=null;checkinRetry=null;$("checkinQuestions").textContent="";$("checkinFormDescription").textContent="";
+        await loadData();if(!checkinCurrent(owner,epoch))return;renderAll();invalidateHealthHistory();toast("Private check-in saved.");
+      }catch(err){if(checkinCurrent(owner,epoch)){if(err.definite)checkinRetry=null;const text=saved?"Check-in saved. Refresh the dashboard to see the latest values.":err?.message||"Could not save. Your draft is still open; try again.";checkinMessage("checkinAnswerMessage",text,true);toast(text,true);}}
+      finally{if(checkinCurrent(owner,epoch)){checkinBusy=false;checkinControls();}}
+    }
+    function checkinDefaultQuestion(kind="text",id="custom_"+crypto.randomUUID()){
+      return {id,label:"New question",help:"",kind,enabled:true,required:false,unit:kind==="duration"?"hours":"",min:kind==="number"||kind==="rating"||kind==="duration"?0:null,max:kind==="duration"?24:kind==="rating"?10:kind==="number"?100:null,step:kind==="rating"||kind==="number"?1:null,options:kind==="choice"?["Option 1","Option 2"]:[],notes:false};
+    }
+    function checkinEditorQuestionHtml(q,i){
+      const id="checkinEdit_"+q.id,custom=q.id.startsWith("custom_"),numeric=q.kind==="number"||q.kind==="rating";
+      const field=(key,label,extra="")=>'<label for="'+esc(id)+'_'+key+'">'+label+'</label><input data-question-field="'+key+'" id="'+esc(id)+'_'+key+'" value="'+esc(q[key]??"")+'" '+extra+'>';
+      return '<section class="checkin-editor-question" data-edit-question="'+esc(q.id)+'"><div class="checkin-editor-heading"><strong>Question '+(i+1)+(q.enabled?"":" · Hidden")+'</strong><div class="controls"><button class="ghost" type="button" data-question-action="up" aria-label="Move question '+(i+1)+' up" '+(i===0?"disabled":"")+'>↑</button><button class="ghost" type="button" data-question-action="down" aria-label="Move question '+(i+1)+' down" '+(i===checkinDraft.questions.length-1?"disabled":"")+'>↓</button>'+(custom?'<button class="ghost" type="button" data-question-action="remove">Remove</button>':"")+'</div></div>'+field("label","Question wording","required maxlength=160")+field("help","Help text (optional)","maxlength=500")+'<div class="checkin-editor-flags">'+[["enabled","Show question"],["required","Answer required"],["notes","Allow notes"]].map(([key,label])=>'<label class="notify-choice"><input type="checkbox" data-question-field="'+key+'" '+(q[key]?"checked":"")+'> '+label+'</label>').join("")+'</div>'+(custom?'<label for="'+esc(id)+'_kind">Answer type</label><select id="'+esc(id)+'_kind" data-question-field="kind">'+Object.entries(CHECKIN_KINDS).map(([key,label])=>'<option value="'+key+'" '+(key===q.kind?"selected":"")+'>'+label+'</option>').join("")+'</select>':'<p class="setting-note">Original measure · '+esc(CHECKIN_KINDS[q.kind])+'. To change its scale or answer type, hide it and add a new question.</p>')+(custom&&numeric?'<div class="checkin-editor-range"><div>'+field("min","Minimum","type=number step=any required")+'</div><div>'+field("max","Maximum","type=number step=any required")+'</div>'+(q.kind==="number"?'<div>'+field("step","Step","type=number step=any min=0.000001 required")+'</div>':"")+'</div>':"")+(custom&&q.kind==="number"?field("unit","Unit (optional)","maxlength=30"):"")+(custom&&q.kind==="choice"?'<label for="'+esc(id)+'_options">Choices (one per line, 2–12)</label><textarea id="'+esc(id)+'_options" data-question-field="options" required maxlength="1000">'+esc(q.options.join("\n"))+'</textarea>':"")+'</section>';
+    }
+    function renderCheckinQuestionEditor(){
+      $("checkinQuestionEditor").innerHTML=checkinDraft.questions.map(checkinEditorQuestionHtml).join("");
+      updateCheckinPreview();checkinControls();
+    }
+    function updateCheckinPreview(){
+      if(!checkinDraft)return;
+      $("checkinPreviewTitle").textContent=checkinDraft.title;
+      $("checkinQuestionPreview").innerHTML=checkinQuestionsHtml(checkinDraft,{},true);
+      $("checkinDraftStatus").textContent=checkinDraft.questions.filter(q=>q.enabled).length+" shown · "+checkinDraft.questions.length+" total (maximum 40). Changes are saved only when you choose Save customization.";
+    }
+    function checkinBuilderInput(e){
+      if(!checkinDraft||checkinBusy)return;
+      const key=e.target.dataset.questionField,row=e.target.closest("[data-edit-question]");
+      if(key&&row){
+        const q=checkinDraft.questions.find(q=>q.id===row.dataset.editQuestion);if(!q)return;
+        if(key==="kind"){
+          const next=checkinDefaultQuestion(e.target.value,q.id);Object.assign(q,next,{label:q.label,help:q.help,enabled:q.enabled,required:q.required,notes:q.notes});renderCheckinQuestionEditor();return;
+        }
+        q[key]=["enabled","required","notes"].includes(key)?e.target.checked:key==="options"?e.target.value.split("\n").map(s=>s.trim()).filter(Boolean):["min","max","step"].includes(key)?(e.target.value===""?null:Number(e.target.value)):e.target.value;
+      }else{
+        const fields={checkinCustomTitle:"title",checkinCustomDescription:"description",checkinReminderEnabled:"reminder_enabled",checkinReminderTime:"reminder_time",checkinWaterTarget:"water_target_oz"};const field=fields[e.target.id];
+        if(field)checkinDraft[field]=field==="reminder_enabled"?e.target.checked:field==="water_target_oz"?Number(e.target.value):e.target.value;
+      }
+      updateCheckinPreview();
+    }
+    function checkinBuilderAction(e){
+      if(!checkinDraft||checkinBusy)return;const button=e.target.closest("[data-question-action]");if(!button)return;
+      const id=button.closest("[data-edit-question]").dataset.editQuestion,index=checkinDraft.questions.findIndex(q=>q.id===id),action=button.dataset.questionAction;
+      if(action==="remove"&&id.startsWith("custom_"))checkinDraft.questions.splice(index,1);
+      else if(action==="up"&&index>0)[checkinDraft.questions[index-1],checkinDraft.questions[index]]=[checkinDraft.questions[index],checkinDraft.questions[index-1]];
+      else if(action==="down"&&index<checkinDraft.questions.length-1)[checkinDraft.questions[index+1],checkinDraft.questions[index]]=[checkinDraft.questions[index],checkinDraft.questions[index+1]];
+      renderCheckinQuestionEditor();const next=$("checkinQuestionEditor").querySelector('[data-edit-question="'+CSS.escape(id)+'"] input');next?.focus();
+    }
+    async function openCheckinCustomization(){
+      const loaded=await loadCheckinEditor("checkinCustomizeDialog");if(!loaded||!checkinCurrent(loaded.owner,loaded.epoch))return;
+      checkinDraft=structuredClone(loaded.result.form);
+      $("checkinCustomTitle").value=checkinDraft.title;$("checkinCustomDescription").value=checkinDraft.description;
+      $("checkinReminderEnabled").checked=checkinDraft.reminder_enabled;$("checkinReminderTime").value=checkinDraft.reminder_time;
+      $("checkinWaterTarget").value=checkinDraft.water_target_oz;
+      renderCheckinQuestionEditor();checkinMessage("checkinCustomizeMessage","Your questions are private to you. Changes apply to new check-ins; already saved check-ins keep their questions.");
+    }
+    async function saveCheckinCustomization(e){
+      e.preventDefault();if(checkinBusy||!checkinDraft)return;const owner=checkinOwner,epoch=checkinEpoch;
+      try{
+        if(!checkinDraft.questions.some(q=>q.enabled))throw new Error("Show at least one question.");
+        checkinBusy=true;checkinControls();
+        const result=await checkinRpc("save_private_checkin_form",{p_household:checkinHousehold,p_version:checkinEditor.version,p_form:checkinDraft},owner,epoch);
+        if(result.owner_user_id!==owner||result.household_id!==checkinHousehold)throw new Error("Could not verify the saved form. Close and reopen to check.");
+        state.healthCheckinConfig=result;state.healthCheckinPrefs={...state.healthCheckinPrefs,enabled:result.form.reminder_enabled,reminder_time:result.form.reminder_time,water_target_oz:result.form.water_target_oz};
+        $("checkinCustomizeDialog").close();checkinDraft=null;$("checkinQuestionEditor").textContent="";$("checkinQuestionPreview").textContent="";$("checkinCustomizeForm").reset();
+        renderHealthCheckinCard();toast("Check-in customization saved. New check-ins will use these questions.");
+      }catch(err){if(checkinCurrent(owner,epoch))checkinMessage("checkinCustomizeMessage",err?.message||"Could not save customization. Your draft is still open.",true);}
+      finally{if(checkinCurrent(owner,epoch)){checkinBusy=false;checkinControls();}}
+    }
+    function closeCheckinEditor(){if(!checkinBusy||(!checkinDraft&&!checkinAnswerDraft))resetCheckinCustomization(false);}
+    function customCheckinValue(q,answer){
+      const v=answer?.value;if(v==null||v==="")return "Not recorded";
+      if(q.kind==="yesno")return v?"Yes":"No";
+      if(q.kind==="duration")return formatCheckinSleep(v);
+      if(q.kind==="rating")return v+" / "+q.max;
+      if(q.kind==="number")return v+(q.unit?" "+q.unit:"");
+      return String(v);
+    }
+    // END CHECKIN CUSTOMIZATION
 
     function openHealthCheckinDeepLink(){
       const params=new URLSearchParams(window.location.search);
@@ -6395,9 +6445,19 @@
     $("healthHistoryList").addEventListener("click",e=>{const btn=e.target.closest("[data-health-checkin-view]");if(btn)openHealthHistoryDetail(btn.dataset.healthCheckinView);});
     $("closeHealthHistoryDetail").addEventListener("click",()=>$("healthHistoryDetail").close());
     $("openHealthCheckin").addEventListener("click",openHealthCheckin);
-    $("closeHealthCheckin").addEventListener("click",()=>$("healthCheckinDialog").close());
-    $("cancelHealthCheckin").addEventListener("click",()=>$("healthCheckinDialog").close());
+    $("closeHealthCheckin").addEventListener("click",closeCheckinEditor);
+    $("cancelHealthCheckin").addEventListener("click",closeCheckinEditor);
     $("healthCheckinForm").addEventListener("submit",saveHealthCheckinForm);
+    $("customizeHealthCheckin").addEventListener("click",openCheckinCustomization);
+    $("closeCheckinCustomization").addEventListener("click",closeCheckinEditor);
+    $("cancelCheckinCustomization").addEventListener("click",closeCheckinEditor);
+    $("checkinCustomizeForm").addEventListener("submit",saveCheckinCustomization);
+    $("checkinCustomizeForm").addEventListener("input",checkinBuilderInput);
+    $("checkinQuestionEditor").addEventListener("click",checkinBuilderAction);
+    $("addCheckinQuestion").addEventListener("click",()=>{if(!checkinDraft||checkinBusy||checkinDraft.questions.length>=40)return;checkinDraft.questions.push(checkinDefaultQuestion($("checkinNewQuestionType").value));renderCheckinQuestionEditor();$("checkinQuestionEditor").lastElementChild?.querySelector("input")?.focus();});
+    $("resetCheckinQuestions").addEventListener("click",()=>{if(checkinDraft&&!checkinBusy){checkinDraft.questions=structuredClone(checkinEditor.defaults.questions);renderCheckinQuestionEditor();checkinMessage("checkinCustomizeMessage","Original questions restored in this draft. Choose Save customization to keep them.");}});
+    $("checkinQuestions").addEventListener("click",e=>{const button=e.target.closest("[data-clear-answer]");if(button&&!checkinBusy)button.closest("fieldset").querySelectorAll('input[type="radio"]').forEach(el=>el.checked=false);});
+    for(const id of ["healthCheckinDialog","checkinCustomizeDialog"])$(id).addEventListener("cancel",e=>{e.preventDefault();closeCheckinEditor();});
     $("newHealthTracker").addEventListener("click",()=>openHealthTrackerEditor());
     $("closeHealthTrackerEditor").addEventListener("click",()=>$("healthTrackerEditor").close());
     $("cancelHealthTrackerEdit").addEventListener("click",()=>$("healthTrackerEditor").close());
@@ -6580,6 +6640,7 @@
     });
 
     sb.auth.onAuthStateChange((event,session)=>{
+      if(checkinOwner&&session?.user?.id&&session.user.id!==checkinOwner)resetCheckinCustomization();
       if(passwordChangeOwner&&session?.user?.id&&session.user.id!==passwordChangeOwner)clearAccountSecurity();
       if(event==="SIGNED_OUT"){clearPrivateViews();resetTaskSuggestions();location.reload();}
     });

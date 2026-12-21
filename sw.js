@@ -1,5 +1,5 @@
-const CACHE_NAME = "open-brain-pwa-v35";
-const SW_VERSION = "v35-sleep-hours-minutes";
+const CACHE_NAME = "open-brain-pwa-v36";
+const SW_VERSION = "v36-custom-private-checkins";
 const APP_SHELL = [
   "/openbrain-oauth-ui/dashboard/",
   "/openbrain-oauth-ui/manifest.webmanifest",

@@ -10,7 +10,7 @@ const clone=()=>structuredClone(defaults);
 const custom=(kind='text',extra={})=>({id:'custom_'+uid(90),label:'Private custom question',help:'Fixture only',kind,enabled:true,required:false,unit:'',min:null,max:null,step:null,options:[],notes:false,...extra});
 before(async()=>{
  db=new PGlite();await db.exec(read('tests/fixtures/checkin-customization-schema.sql'));
- await db.exec(read('supabase/migrations/20261221033835_customizable_private_checkins.sql'));
+ await db.exec(read('supabase/migrations/20261221040043_customizable_private_checkins.sql'));
  await db.exec(`insert into auth.users values('${a}'),('${b}'),('${other}');insert into households values('${home}','UTC'),('${away}','UTC');insert into household_members values('${home}','${a}','admin'),('${home}','${b}','admin'),('${away}','${other}','admin');`);
  today=(await db.query('select current_date::text as value')).rows[0].value;
 });

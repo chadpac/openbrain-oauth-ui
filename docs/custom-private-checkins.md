@@ -34,7 +34,7 @@ behavior and unchanged legacy decimal precision.
 
 ## Storage and saving
 
-`20261221033835_customizable_private_checkins.sql` adds owner-only
+`20261221040043_customizable_private_checkins.sql` adds owner-only
 `health_checkin_forms` and nullable snapshots/answers/request IDs on
 `health_checkins`. It does not rewrite existing Health records. RLS requires
 the authenticated owner and current household membership. Household admins
